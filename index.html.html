@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster Pro - Advanced Typing Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #4f46e5, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #4f46e5, #06b6d4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn.active {
+            background: linear-gradient(45deg, #06b6d4, #4f46e5);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .game-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        body.dark .game-area {
+            background: rgba(30, 41, 59, 0.95);
+            color: #e2e8f0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .text-display {
+            font-size: 1.5rem;
+            line-height: 2;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        body.dark .text-display {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .text-display.active {
+            border-color: #06b6d4;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .char {
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .char.correct {
+            color: #06b6d4;
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .char.incorrect {
+            color: #4f46e5;
+            background: rgba(79, 70, 229, 0.2);
+        }
+
+        .char.current {
+            background: #4f46e5;
+            color: white;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .input-area {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.5rem;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            background: #fff;
+        }
+
+        body.dark .input-area {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-color: #0f172a;
+        }
+
+        .input-area:focus {
+            border-color: #06b6d4;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .leaderboard {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        body.dark .leaderboard {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .leaderboard h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        body.dark .leaderboard h3 {
+            color: #e2e8f0;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            color: white;
+            border-radius: 10px;
+            animation: slideInLeft 0.5s ease forwards;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        body.dark .modal-content {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .custom-text-area {
+            margin-top: 20px;
+        }
+
+        .custom-text-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        body.dark .custom-text-input {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-color: #0f172a;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .text-display {
+                font-size: 1.2rem;
+                padding: 20px;
+            }
+            
+            .input-area {
+                font-size: 1.2rem;
+                padding: 15px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>TypeMaster Pro</h1>
+            <p>Master your typing skills with advanced practice tools</p>
+        </div>
+
+        <div class="difficulty-selector">
+            <button class="btn active" onclick="setDifficulty('beginner')">Beginner</button>
+            <button class="btn" onclick="setDifficulty('intermediate')">Intermediate</button>
+            <button class="btn" onclick="setDifficulty('advanced')">Advanced</button>
+        </div>
+
+        <div class="mode-selector">
+            <button class="btn active" onclick="setMode('keys')">Key Practice</button>
+            <button class="btn" onclick="setMode('words')">Word Practice</button>
+            <button class="btn" onclick="setMode('sentences')">Sentences</button>
+            <button class="btn" onclick="setMode('speed')">Speed Test</button>
+            <button class="btn" onclick="setMode('custom')">Custom Text</button>
+        </div>
+
+        <div class="game-area">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="wpm">0</div>
+                    <div class="stat-label">WPM</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="accuracy">100%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="time">0</div>
+                    <div class="stat-label">Time (s)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="errors">0</div>
+                    <div class="stat-label">Errors</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+
+            <div class="text-display" id="textDisplay">
+                Click "Start Practice" to begin!
+            </div>
+
+            <textarea class="input-area" id="userInput" placeholder="Start typing here..." disabled></textarea>
+
+            <div class="custom-text-area" id="customTextArea" style="display: none;">
+                <h3>Enter your custom text:</h3>
+                <textarea class="custom-text-input" id="customTextInput" placeholder="Enter your text here..."></textarea>
+                <button class="btn" onclick="loadCustomText()" style="margin-top: 10px;">Load Text</button>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="startPractice()">Start Practice</button>
+                <button class="btn" onclick="resetPractice()">Reset</button>
+                <button class="btn" onclick="showStats()">View Stats</button>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h3>🏆 Leaderboard</h3>
+            <div id="leaderboardList">
+                <div class="leaderboard-item">
+                    <span>🥇 Speed Master</span>
+                    <span>120 WPM</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span>🥈 Accuracy Pro</span>
+                    <span>98 WPM</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span>🥉 Quick Fingers</span>
+                    <span>85 WPM</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for results -->
+    <div class="modal" id="resultsModal">
+        <div class="modal-content">
+            <h2>🎉 Practice Complete!</h2>
+            <div id="finalStats"></div>
+            <button class="btn" onclick="closeModal()">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        class TypingApp {
+            constructor() {
+                this.currentText = '';
+                this.currentIndex = 0;
+                this.startTime = null;
+                this.isActive = false;
+                this.errors = 0;
+                this.totalTyped = 0;
+                this.difficulty = 'beginner';
+                this.mode = 'keys';
+                this.timer = null;
+                this.isDarkMode = false;
+                
+                this.textSamples = {
+                    beginner: {
+                        keys: ['fff jjj ddd kkk sss lll aaa ;;;', 'the and for are but not you all can had her was one our out day get has him his how its new now old see two who'],
+                        words: ['cat dog run jump happy quick brown fox lazy river mountain tree flower'],
+                        sentences: ['The cat sat on the mat.', 'She sells sea shells by the sea shore.', 'A quick brown fox jumps over the lazy dog.'],
+                        speed: ['The sun rises in the east and sets in the west. This is a simple fact that everyone knows.']
+                    },
+                    intermediate: {
+                        keys: ['123 456 789 !@# $%^ &*( )_+ qwe rty uio pas dfg hjk zxc vbn'],
+                        words: ['javascript programming computer technology innovation creativity excellence performance optimization'],
+                        sentences: ['Programming requires patience, practice, and persistence to master the art of coding.', 'The development of modern technology has revolutionized the way we communicate and work.'],
+                        speed: ['Technology has become an integral part of our daily lives, transforming how we work, communicate, and access information. From smartphones to artificial intelligence, these innovations continue to shape our future.']
+                    },
+                    advanced: {
+                        keys: ['`~1!2@3#4$5%6^7&8*9(0)-_=+[{]}\\|;:\'",<.>/?', 'console.log("Hello World"); function myFunction() { return true; }'],
+                        words: ['asynchronous polymorphism encapsulation inheritance abstraction debugging optimization refactoring'],
+                        sentences: ['The implementation of complex algorithms requires deep understanding of data structures and computational complexity.', 'Software architecture decisions significantly impact the scalability, maintainability, and performance of applications.'],
+                        speed: ['Advanced programming concepts such as design patterns, algorithms, and system architecture form the foundation of robust software development. Mastering these principles enables developers to create efficient, scalable, and maintainable applications that can adapt to changing requirements and handle increasing complexity.']
+                    }
+                };
+
+                this.initializeApp();
+            }
+
+            initializeApp() {
+                this.loadProgress();
+                this.setupEventListeners();
+                this.updateLeaderboard();
+            }
+
+            setupEventListeners() {
+                const userInput = document.getElementById('userInput');
+                userInput.addEventListener('input', (e) => this.handleInput(e));
+                userInput.addEventListener('focus', () => this.startTimer());
+                
+                // Prevent backspace from navigating back
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && e.target === userInput) {
+                        e.preventDefault();
+                    }
+                });
+            }
+
+            setDifficulty(level) {
+                this.difficulty = level;
+                this.updateActiveButton('.difficulty-selector .btn', event.target);
+                this.resetPractice();
+            }
+
+            setMode(mode) {
+                this.mode = mode;
+                this.updateActiveButton('.mode-selector .btn', event.target);
+                
+                const customTextArea = document.getElementById('customTextArea');
+                if (mode === 'custom') {
+                    customTextArea.style.display = 'block';
+                } else {
+                    customTextArea.style.display = 'none';
+                    this.resetPractice();
+                }
+            }
+
+            updateActiveButton(selector, activeButton) {
+                document.querySelectorAll(selector).forEach(btn => btn.classList.remove('active'));
+                activeButton.classList.add('active');
+            }
+
+            loadCustomText() {
+                const customText = document.getElementById('customTextInput').value.trim();
+                if (customText) {
+                    this.currentText = customText;
+                    this.displayText();
+                } else {
+                    alert('Please enter some text first!');
+                }
+            }
+
+            startPractice() {
+                if (this.mode === 'custom' && !this.currentText) {
+                    alert('Please load custom text first!');
+                    return;
+                }
+                
+                if (this.mode !== 'custom') {
+                    this.generateText();
+                }
+                
+                this.resetStats();
+                this.displayText();
+                
+                const userInput = document.getElementById('userInput');
+                userInput.disabled = false;
+                userInput.focus();
+                userInput.value = '';
+                
+                document.getElementById('textDisplay').classList.add('active');
+            }
+
+            generateText() {
+                const samples = this.textSamples[this.difficulty][this.mode];
+                if (this.mode === 'speed') {
+                    this.currentText = samples[0];
+                } else {
+                    // For other modes, combine multiple samples
+                    const shuffled = [...samples].sort(() => Math.random() - 0.5);
+                    this.currentText = shuffled.slice(0, 3).join(' ');
+                }
+            }
+
+            displayText() {
+                const display = document.getElementById('textDisplay');
+                display.innerHTML = '';
+                
+                for (let i = 0; i < this.currentText.length; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = this.currentText[i];
+                    span.className = 'char';
+                    if (i === this.currentIndex) {
+                        span.classList.add('current');
+                    }
+                    display.appendChild(span);
+                }
+            }
+
+            handleInput(event) {
+                if (!this.isActive) {
+                    this.startTimer();
+                }
+
+                const userInput = event.target.value;
+                const chars = document.querySelectorAll('.char');
+                
+                // Clear previous styling
+                chars.forEach(char => {
+                    char.classList.remove('correct', 'incorrect', 'current');
+                });
+
+                let correctChars = 0;
+                
+                for (let i = 0; i < userInput.length && i < this.currentText.length; i++) {
+                    if (userInput[i] === this.currentText[i]) {
+                        chars[i].classList.add('correct');
+                        correctChars++;
+                    } else {
+                        chars[i].classList.add('incorrect');
+                        this.errors++;
+                    }
+                }
+
+                // Highlight current character
+                if (userInput.length < this.currentText.length) {
+                    chars[userInput.length].classList.add('current');
+                }
+
+                this.currentIndex = userInput.length;
+                this.totalTyped = userInput.length;
+                
+                this.updateStats();
+                this.updateProgress();
+
+                // Check if completed
+                if (userInput.length === this.currentText.length) {
+                    this.completePractice();
+                }
+            }
+
+            startTimer() {
+                if (!this.isActive) {
+                    this.isActive = true;
+                    this.startTime = Date.now();
+                    this.timer = setInterval(() => {
+                        this.updateTime();
+                    }, 100);
+                }
+            }
+
+            updateTime() {
+                if (!this.startTime) return;
+                const elapsed = (Date.now() - this.startTime) / 1000;
+                document.getElementById('time').textContent = elapsed.toFixed(1);
+            }
+
+            updateStats() {
+                if (!this.startTime) return;
+                
+                const elapsed = (Date.now() - this.startTime) / 1000;
+                const minutes = elapsed / 60;
+                
+                // Calculate WPM (assuming 5 characters per word)
+                const wpm = minutes > 0 ? Math.round((this.totalTyped / 5) / minutes) : 0;
+                
+                // Calculate accuracy
+                const accuracy = this.totalTyped > 0 ? Math.round(((this.totalTyped - this.errors) / this.totalTyped) * 100) : 100;
+                
+                document.getElementById('wpm').textContent = wpm;
+                document.getElementById('accuracy').textContent = accuracy + '%';
+                document.getElementById('errors').textContent = Math.floor(this.errors);
+            }
+
+            updateProgress() {
+                const progress = (this.currentIndex / this.currentText.length) * 100;
+                document.getElementById('progress').style.width = progress + '%';
+            }
+
+            completePractice() {
+                this.isActive = false;
+                clearInterval(this.timer);
+                
+                const userInput = document.getElementById('userInput');
+                userInput.disabled = true;
+                
+                document.getElementById('textDisplay').classList.remove('active');
+                
+                this.saveProgress();
+                this.showResults();
+                this.updateLeaderboard();
+            }
+
+            showResults() {
+                const wpm = document.getElementById('wpm').textContent;
+                const accuracy = document.getElementById('accuracy').textContent;
+                const time = document.getElementById('time').textContent;
+                const errors = document.getElementById('errors').textContent;
+                
+                const finalStats = document.getElementById('finalStats');
+                finalStats.innerHTML = `
+                    <p><strong>Speed:</strong> ${wpm} WPM</p>
+                    <p><strong>Accuracy:</strong> ${accuracy}</p>
+                    <p><strong>Time:</strong> ${time}s</p>
+                    <p><strong>Errors:</strong> ${errors}</p>
+                    <p>🎯 ${this.getPerformanceMessage(parseInt(wpm), parseInt(accuracy))}</p>
+                `;
+                
+                document.getElementById('resultsModal').style.display = 'flex';
+            }
+
+            getPerformanceMessage(wpm, accuracy) {
+                if (wpm >= 60 && accuracy >= 95) return "Excellent! You're a typing master!";
+                if (wpm >= 40 && accuracy >= 90) return "Great job! Keep practicing!";
+                if (wpm >= 25 && accuracy >= 85) return "Good progress! You're improving!";
+                return "Keep practicing! You'll get better!";
+            }
+
+            resetPractice() {
+                this.isActive = false;
+                this.currentIndex = 0;
+                this.currentText = '';
+                clearInterval(this.timer);
+                
+                const userInput = document.getElementById('userInput');
+                userInput.value = '';
+                userInput.disabled = true;
+                
+                document.getElementById('textDisplay').classList.remove('active');
+                document.getElementById('textDisplay').innerHTML = 'Click "Start Practice" to begin!';
+                
+                this.resetStats();
+            }
+
+            resetStats() {
+                this.errors = 0;
+                this.totalTyped = 0;
+                this.startTime = null;
+                
+                document.getElementById('wpm').textContent = '0';
+                document.getElementById('accuracy').textContent = '100%';
+                document.getElementById('time').textContent = '0';
+                document.getElementById('errors').textContent = '0';
+                document.getElementById('progress').style.width = '0%';
+            }
+
+            saveProgress() {
+                const stats = {
+                    wpm: parseInt(document.getElementById('wpm').textContent),
+                    accuracy: parseInt(document.getElementById('accuracy').textContent),
+                    time: parseFloat(document.getElementById('time').textContent),
+                    errors: parseInt(document.getElementById('errors').textContent),
+                    date: new Date().toISOString()
+                };
+                
+                let progress = JSON.parse(sessionStorage.getItem('typingProgress') || '[]');
+                progress.push(stats);
+                
+                // Keep only last 10 records
+                if (progress.length > 10) {
+                    progress = progress.slice(-10);
+                }
+                
+                sessionStorage.setItem('typingProgress', JSON.stringify(progress));
+            }
+
+            loadProgress() {
+                const progress = JSON.parse(sessionStorage.getItem('typingProgress') || '[]');
+                // You could display this progress in a stats modal
+            }
+
+            updateLeaderboard() {
+                const progress = JSON.parse(sessionStorage.getItem('typingProgress') || '[]');
+                const leaderboardList = document.getElementById('leaderboardList');
+                
+                if (progress.length > 0) {
+                    // Sort by WPM, then by accuracy
+                    const sorted = [...progress].sort((a, b) => {
+                        if (b.wpm !== a.wpm) return b.wpm - a.wpm;
+                        return b.accuracy - a.accuracy;
+                    });
+                    
+                    leaderboardList.innerHTML = '';
+                    sorted.slice(0, 5).forEach((record, index) => {
+                        const medal = ['🥇', '🥈', '🥉', '🏅', '⭐'][index] || '⭐';
+                        const item = document.createElement('div');
+                        item.className = 'leaderboard-item';
+                        item.innerHTML = `
+                            <span>${medal} Session ${index + 1}</span>
+                            <span>${record.wpm} WPM (${record.accuracy}%)</span>
+                        `;
+                        leaderboardList.appendChild(item);
+                    });
+                }
+            }
+
+            showStats() {
+                const progress = JSON.parse(sessionStorage.getItem('typingProgress') || '[]');
+                if (progress.length === 0) {
+                    alert('No practice data available yet!');
+                    return;
+                }
+                
+                const avgWpm = Math.round(progress.reduce((sum, p) => sum + p.wpm, 0) / progress.length);
+                const avgAccuracy = Math.round(progress.reduce((sum, p) => sum + p.accuracy, 0) / progress.length);
+                const bestWpm = Math.max(...progress.map(p => p.wpm));
+                
+                alert(`📊 Your Stats:\n• Average WPM: ${avgWpm}\n• Average Accuracy: ${avgAccuracy}%\n• Best WPM: ${bestWpm}\n• Total Sessions: ${progress.length}`);
+            }
+        }
+
+        // Initialize the app
+        const typingApp = new TypingApp();
+
+        // Global functions for HTML buttons
+        function setDifficulty(level) {
+            typingApp.setDifficulty(level);
+        }
+
+        function setMode(mode) {
+            typingApp.setMode(mode);
+        }
+
+        function startPractice() {
+            typingApp.startPractice();
+        }
+
+        function resetPractice() {
+            typingApp.resetPractice();
+        }
+
+        function showStats() {
+            typingApp.showStats();
+        }
+
+        function loadCustomText() {
+            typingApp.loadCustomText();
+        }
+
+        function closeModal() {
+            document.getElementById('resultsModal').style.display = 'none';
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const themeToggle = document.querySelector('.theme-toggle');
+            themeToggle.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('resultsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
